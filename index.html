@@ -1,748 +1,237 @@
+
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Awesome Tanks - Web Edition</title>
-    <style>
-        :root {
-            --bg-color: #1a1a1a;
-            --ui-color: #ffffff;
-            --accent-color: #ffcc00;
-        }
+<html class="no-js" lang="zxx">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Awesome Tanks 2 | slope-game.github.io</title>
+    <link rel="icon" href="img/favicon.png">
+    <!-- <link rel="stylesheet" href="css/bootstrap.min.css">
+     <link rel="stylesheet" href="css/font-awesome-all.min.css">
+    <link rel="stylesheet" href="css/charts.min.css">
+    <link rel="stylesheet" href="css/slickslider.min.css">
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="style.css"> -->
+	<link rel="stylesheet" href="/cleancss/amp.css">
+  <link rel="stylesheet" href="/css/preload.css">
+  <meta name="google-site-verification" content="2rHJ7VRPQvWn6LSai_6iqg6l9tapR7KgqtMHnSXioOQ" />
+  <meta name="robots" content="noindex,nofollow" />
+	<style>
+		.icon-menu{
+			position: fixed;
+    top: 7px;
+    left: 20px;
+    z-index: 6000;
+    background: #fff;
+    justify-content: center;
+	padding: 9px 8px 9px 9px;
+    border-radius: 5px;
+    display: flex;
+    border: solid 2px #cf1f1f;
+		}
+		.close-icon{
+			display: none;
+		}
+		.close-icon img{
+			transform: rotate(180deg);
+		}
+		@media only screen and (min-width: 0px) and (max-width: 1278px){
+			.close-icon{
+				display: block;
+			}
+		}
+	</style>
+  </head>
+  <body>
+    <div class="body-bg" style="background-image:url('/img/body-bg.jpg')">
+		<div class="icon-menu" onclick="showMenu(this)">
+			<img src="/img/menu-toggle.svg" alt="#" >
+		</div>
+      <div class="nftmax-smenu">
+        <div class="admin-menu">
+          <div class="logo">
+            <a href="/">
+              <img class="nftmax-logo__main" src="/img/slope-logo.png" alt="Slope Game Logo">
+            </a>
+            <div class="nftmax__sicon close-icon" onclick="hideMenu()">
+              <img src="img/menu-toggle.svg" alt="#">
+            </div>
+          </div>
+          <div class="admin-menu__one">
+            <h4 class="admin-menu__title nftmax-scolor">Games</h4>
+            <div class="menu-bar">
+              <ul class="menu-bar__one">
+                <li class="active">
+                  <a href="/list.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">All Games</span>
+                    </span>
+                  </a>
+                  <a href="/rolling-ball-3d.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Rolling Ball 3D</span>
+                    </span>
+                  </a>
+                  <a href="/iron-snout.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Iron Snout</span>
+                    </span>
+                  </a>
+                  <a href="/rolling-sky.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Rolling Sky</span>
+                    </span>
+                  </a>
 
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: var(--bg-color);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            user-select: none;
-        }
-
-        /* Game Canvas */
-        canvas {
-            display: block;
-        }
-
-        /* UI Overlay Layer */
-        #ui-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none; /* Let clicks pass through to canvas */
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px;
-        }
-
-        /* HUD: Score & Health */
-        .hud-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 24px;
-            color: var(--ui-color);
-            text-shadow: 2px 2px 0 #000;
-            font-weight: bold;
-        }
-
-        .health-bar-container {
-            width: 200px;
-            height: 20px;
-            background: #333;
-            border: 2px solid #fff;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        #health-fill {
-            width: 100%;
-            height: 100%;
-            background: #00ff00;
-            transition: width 0.2s, background-color 0.2s;
-        }
-
-        /* Menus (Start / Game Over) */
-        .menu-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            pointer-events: auto; /* Enable clicks */
-            z-index: 10;
-        }
-
-        h1 {
-            color: var(--accent-color);
-            font-size: 4rem;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 5px;
-            text-shadow: 4px 4px 0 #000;
-            text-align: center;
-        }
-
-        p.subtitle {
-            color: #ccc;
-            font-size: 1.2rem;
-            margin-bottom: 40px;
-            text-align: center;
-            max-width: 600px;
-            line-height: 1.5;
-        }
-
-        .btn {
-            padding: 15px 40px;
-            font-size: 1.5rem;
-            background: var(--accent-color);
-            color: #000;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            text-transform: uppercase;
-            transition: transform 0.1s, background 0.2s;
-            box-shadow: 0 5px 0 #b38f00;
-        }
-
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0 #b38f00;
-        }
-
-        .btn:hover {
-            background: #ffd633;
-        }
-
-        .controls-info {
-            margin-top: 30px;
-            color: #888;
-            font-size: 0.9rem;
-            text-align: center;
-        }
-
-        .key {
-            display: inline-block;
-            background: #333;
-            padding: 4px 8px;
-            border-radius: 4px;
-            border-bottom: 2px solid #111;
-            color: #fff;
-            margin: 0 2px;
-            font-family: monospace;
-        }
-
-        /* Hidden States */
-        .hidden {
-            display: none !important;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- Game Canvas -->
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- UI Overlay -->
-    <div id="ui-layer">
-        <div class="hud-top">
-            <div class="score-board">Score: <span id="score">0</span></div>
-            <div class="health-bar-container">
-                <div id="health-fill"></div>
+                  <a href="/fireboy-and-watergirl-1.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Fireboy and watergirl</span>
+                    </span>
+                  </a>
+                  <a href="/vex7.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Vex 7</span>
+                    </span>
+                  </a>
+                  <a href="/bitlife-life-simulator.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">BitLife</span>
+                    </span>
+                  </a>
+                  <a href="/among-us.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Among Us</span>
+                    </span>
+                  </a>
+                  <a href="/cookie-clicker.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Cookie Clicker</span>
+                    </span>
+                  </a>
+                  <a href="/eggy-car.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Eggy Car</span>
+                    </span>
+                  </a>
+                  <a href="/smash-karts.html">
+                    <span class="menu-bar__text">
+                      <span class="menu-bar__name">Smash Karts</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="admin-menu__two mg-top-50">
+            <h4 class="admin-menu__title nftmax-scolor">Settings</h4>
+            <div class="menu-bar">
+              <ul class="menu-bar__one">
+                <li>
+                  <a href="/profile.html">
+                    <span class="menu-bar__text">
+                      <span class="nftmax-menu-icon nftmax-svg-icon__v10">
+                        <svg class="nftmax-svg-icon" viewBox="0 0 15 20" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10.8692 11.6667H4.13085C3.03569 11.668 1.98576 12.1036 1.21136 12.878C0.436961 13.6524 0.00132319 14.7023 0 15.7975V20H15.0001V15.7975C14.9987 14.7023 14.5631 13.6524 13.7887 12.878C13.0143 12.1036 11.9644 11.668 10.8692 11.6667Z"></path>
+                          <path d="M7.49953 10C10.261 10 12.4995 7.76145 12.4995 5.00002C12.4995 2.23858 10.261 0 7.49953 0C4.7381 0 2.49951 2.23858 2.49951 5.00002C2.49951 7.76145 4.7381 10 7.49953 10Z"></path>
+                        </svg>
+                      </span>
+                      <span class="menu-bar__name">Apps</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/settings.html">
+                    <span class="menu-bar__text">
+                      <span class="nftmax-menu-icon nftmax-svg-icon__v11">
+                        <svg class="nftmax-svg-icon" viewBox="0 0 14 16" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M0.259306 11.548C0.789972 12.469 1.96681 12.7854 2.88783 12.2548C2.88846 12.2544 2.88906 12.254 2.88969 12.2537L3.17517 12.0888C3.71408 12.5499 4.33352 12.9074 5.00231 13.1435V13.4727C5.00231 14.5356 5.86402 15.3973 6.92698 15.3973C7.98993 15.3973 8.85164 14.5356 8.85164 13.4727V13.1435C9.52052 12.9071 10.14 12.5491 10.6788 12.0875L10.9656 12.253C11.8868 12.7845 13.0645 12.4686 13.5959 11.5473C14.1274 10.6261 13.8115 9.44842 12.8902 8.91694L12.6054 8.75271C12.7336 8.05499 12.7336 7.33974 12.6054 6.64199L12.8902 6.47776C13.8114 5.94628 14.1274 4.76863 13.5959 3.84738C13.0645 2.92615 11.8868 2.61018 10.9656 3.14165L10.6801 3.30654C10.1406 2.84604 9.52076 2.48913 8.85164 2.25378V1.92467C8.85164 0.861709 7.98993 0 6.92698 0C5.86402 0 5.00231 0.861709 5.00231 1.92467V2.25378C4.33343 2.49025 3.71396 2.84823 3.17517 3.30979L2.8884 3.14364C1.96715 2.61213 0.789491 2.92811 0.258013 3.84933C-0.273465 4.77055 0.0424806 5.94824 0.963734 6.47972L1.24858 6.64394C1.12035 7.34166 1.12035 8.05692 1.24858 8.75467L0.963734 8.9189C0.0450368 9.45179 -0.269887 10.6272 0.259306 11.548ZM6.92698 5.13245C8.34425 5.13245 9.49319 6.28139 9.49319 7.69866C9.49319 9.11594 8.34425 10.2649 6.92698 10.2649C5.5097 10.2649 4.36077 9.11594 4.36077 7.69866C4.36077 6.28139 5.5097 5.13245 6.92698 5.13245Z"></path>
+                        </svg>
+                      </span>
+                      <span class="menu-bar__name">Cloak</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <symbol id="closeFullscreenIcon" viewBox="0 0 24 24">
+            <path d="M5.25 15.5a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5zM14.25 15.5a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5zM5.25 11a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5zM14.25 11a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5z" fill="#009CFF"></path><path d="M14.25 20c-.69 0-1.25-.56-1.25-1.25v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25zM14.25 11c-.69 0-1.25-.56-1.25-1.25v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25zM9.75 11c-.69 0-1.25-.56-1.25-1.25v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25zM9.75 20c-.69 0-1.25-.56-1.25-1.25v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25z" fill="#009CFF"></path>
+        </symbol>
+        <symbol id="enterFullscreenIcon" viewBox="0 0 24 24">
+            <path d="M5.25 20a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5zM14.25 20a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5zM5.25 6.5a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5zM14.25 6.5a1.25 1.25 0 1 1 0-2.5h4.5a1.25 1.25 0 1 1 0 2.5h-4.5z" fill="#009CFF"></path><path d="M5.25 11C4.56 11 4 10.44 4 9.75v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25zM18.75 11c-.69 0-1.25-.56-1.25-1.25v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25zM5.25 20C4.56 20 4 19.44 4 18.75v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25zM18.75 20c-.69 0-1.25-.56-1.25-1.25v-4.5a1.25 1.25 0 1 1 2.5 0v4.5c0 .69-.56 1.25-1.25 1.25z" fill="#009CFF"></path>
+        </symbol>
+      </svg>
+      <section class="main-site">
+        <div class="game-arena" id="game-main">
+            <div class="game-frame">
+                <div style="background-color: rgb(48, 48, 48);height: 100%;">
+                  <div class="talpa-splash-container">
+                    <div class="talpa-splash-top">
+                      <div>
+                        <div style="--thumb:url(https://slope-game.github.io/new3623/awesome-tanks-2/logo.png);"></div>
+                        <button id="talpa-splash-button" class="BG-splash-button" data-url="https://slope-game.github.io/new3623/awesome-tanks-2/" onclick="playGame()" style="display: block;">play now!</button>
+                        <div class="talpa-loader" style="display: none;">Loading...</div>
+                      </div>
+                    </div>
+                    
+                  </div>
+                </div>
+                <!-- <iframe src="https://slope-game.github.io/new3623/awesome-tanks-2/" id="gameframe" frameborder="0" style="height: 100%;width: 100%;"></iframe> -->
+              </div>
+            <div class="game-info">
+                <div class="card-info">
+                    <img src="https://slope-game.github.io/new3623/awesome-tanks-2/logo.png" alt="Awesome Tanks 2 Unblocked Games Logo" width="45" height="45">
+                    <h2 class="text-sm sm:text-xl my-auto">Awesome Tanks 2</h2>
+                </div>
+                <div class="btn-full" onclick="fullscreen()">
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg"><use href="#enterFullscreenIcon"></use></svg>
+                </div>
             </div>
         </div>
-    </div>
-
-    <!-- Start Screen -->
-    <div id="start-screen" class="menu-screen">
-        <h1>Awesome Tanks</h1>
-        <p class="subtitle">Destroy enemy turrets. Survive the waves. Don't let your health run out.</p>
-        <button class="btn" id="start-btn">Play Now</button>
-        <div class="controls-info">
-            <p>Move: <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span></p>
-            <p>Aim & Shoot: <span class="key">Mouse</span> + <span class="key">Click</span></p>
-        </div>
-    </div>
-
-    <!-- Game Over Screen -->
-    <div id="game-over-screen" class="menu-screen hidden">
-        <h1 style="color: #ff4444;">Game Over</h1>
-        <p class="subtitle">Final Score: <span id="final-score">0</span></p>
-        <button class="btn" id="restart-btn">Try Again</button>
-    </div>
-
-    <script>
-        /**
-         * AWESOME TANKS - WEB EDITION
-         * A vanilla JS canvas game.
-         */
-
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
         
-        // UI Elements
-        const scoreEl = document.getElementById('score');
-        const finalScoreEl = document.getElementById('final-score');
-        const healthFillEl = document.getElementById('health-fill');
-        const startScreen = document.getElementById('start-screen');
-        const gameOverScreen = document.getElementById('game-over-screen');
-        const startBtn = document.getElementById('start-btn');
-        const restartBtn = document.getElementById('restart-btn');
-
-        // Game State
-        let gameRunning = false;
-        let score = 0;
-        let wave = 1;
-        let particles = [];
-        let bullets = [];
-        let enemies = [];
-        let walls = [];
-        let lastTime = 0;
-
-        // Input State
-        const keys = { w: false, a: false, s: false, d: false };
-        const mouse = { x: 0, y: 0, down: false };
-
-        // Resize Handling
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        // Input Listeners
-        window.addEventListener('keydown', e => {
-            const key = e.key.toLowerCase();
-            if (keys.hasOwnProperty(key)) keys[key] = true;
-        });
-        window.addEventListener('keyup', e => {
-            const key = e.key.toLowerCase();
-            if (keys.hasOwnProperty(key)) keys[key] = false;
-        });
-        window.addEventListener('mousemove', e => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-        });
-        window.addEventListener('mousedown', () => mouse.down = true);
-        window.addEventListener('mouseup', () => mouse.down = false);
-
-        // Utility Functions
-        function dist(x1, y1, x2, y2) {
-            return Math.hypot(x2 - x1, y2 - y1);
-        }
-
-        function circleRectCollide(circle, rect) {
-            let distX = Math.abs(circle.x - rect.x - rect.w / 2);
-            let distY = Math.abs(circle.y - rect.y - rect.h / 2);
-
-            if (distX > (rect.w / 2 + circle.r)) return false;
-            if (distY > (rect.h / 2 + circle.r)) return false;
-
-            if (distX <= (rect.w / 2)) return true;
-            if (distY <= (rect.h / 2)) return true;
-
-            let dx = distX - rect.w / 2;
-            let dy = distY - rect.h / 2;
-            return (dx * dx + dy * dy <= (circle.r * circle.r));
-        }
-
-        function rectRectCollide(r1, r2) {
-            return r1.x < r2.x + r2.w &&
-                   r1.x + r1.w > r2.x &&
-                   r1.y < r2.y + r2.h &&
-                   r1.y + r1.h > r2.y;
-        }
-
-        // --- CLASSES ---
-
-        class Player {
-            constructor() {
-                this.w = 40;
-                this.h = 40;
-                this.x = canvas.width / 2 - this.w / 2;
-                this.y = canvas.height / 2 - this.h / 2;
-                this.speed = 4;
-                this.color = '#4ade80'; // Green
-                this.maxHealth = 100;
-                this.health = this.maxHealth;
-                this.lastShot = 0;
-                this.fireRate = 200; // ms
-                this.vx = 0;
-                this.vy = 0;
-            }
-
-            update() {
-                // Movement
-                this.vx = 0;
-                this.vy = 0;
-                if (keys.w) this.vy = -this.speed;
-                if (keys.s) this.vy = this.speed;
-                if (keys.a) this.vx = -this.speed;
-                if (keys.d) this.vx = this.speed;
-
-                // Normalize diagonal movement
-                if (this.vx !== 0 && this.vy !== 0) {
-                    this.vx *= 0.707;
-                    this.vy *= 0.707;
-                }
-
-                let nextX = this.x + this.vx;
-                let nextY = this.y + this.vy;
-
-                // Wall Collision Check
-                let canMoveX = true;
-                let canMoveY = true;
-                let tempRect = { x: nextX, y: this.y, w: this.w, h: this.h };
+        <div class="ads">
+            <div class="ads_300x600">
+                <div id="ads-container" class="bg-gray-400 ">
+                    <div style="min-width: 300px; min-height: 610px; height: 610px; display: block;">
+                      <!-- slope-game-300x600 -->
+                      <ins class="adsbygoogle" style="display:inline-block;width:300px;height:600px" data-ad-client="ca-pub-7889675448259925" data-ad-slot="2466720932"></ins>
+                    </div>
+                </div>
+                <span class="text-center text-sm font-sans">ADVERTISEMENT</span>
+            </div>
+            <div class="ads_728x90">
+                <div id="ads-container" style="min-width: 728px; min-height: 90px; height: 90px;" class="bg-gray-400">
+                    <div style="min-width: 728px; min-height: 90px; height: 90px; display: block;">
+                      <!-- slope-game-728x90 -->
+                      <ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-7889675448259925" data-ad-slot="3779802604"></ins>
+                    </div>
+                </div>
+                <span class="text-center text-sm font-sans rotate-90 absolute">ADVERTISEMENT</span>
+            </div>
+        </div>
+        <div class="description">
+            <div class="welcome-cta">
+              <div class="welcome-cta__heading">
+                <h1 class="welcome-cta__title">Play Awesome Tanks 2 Game Unblocked</h1>
                 
-                for (let wall of walls) {
-                    if (rectRectCollide(tempRect, wall)) canMoveX = false;
-                }
+              </div>
+            </div>
 
-                tempRect = { x: this.x, y: nextY, w: this.w, h: this.h };
-                for (let wall of walls) {
-                    if (rectRectCollide(tempRect, wall)) canMoveY = false;
-                }
+        </div>
+        <div class="hot-game" id="listhot">
+            
+        </div>
+      </section>
+      
+    </div>
 
-                if (canMoveX) this.x = nextX;
-                if (canMoveY) this.y = nextY;
+  <script src="/js/custom.js?v=22823_1"></script>
 
-                // Keep in bounds
-                this.x = Math.max(0, Math.min(canvas.width - this.w, this.x));
-                this.y = Math.max(0, Math.min(canvas.height - this.h, this.y));
-
-                // Shooting
-                const now = Date.now();
-                if (mouse.down && now - this.lastShot > this.fireRate) {
-                    this.shoot();
-                    this.lastShot = now;
-                }
-            }
-
-            shoot() {
-                const centerX = this.x + this.w / 2;
-                const centerY = this.y + this.h / 2;
-                const angle = Math.atan2(mouse.y - centerY, mouse.x - centerX);
-                
-                // Create Bullet
-                bullets.push(new Bullet(centerX, centerY, angle, true));
-                
-                // Recoil effect
-                this.x -= Math.cos(angle) * 2;
-                this.y -= Math.sin(angle) * 2;
-            }
-
-            draw() {
-                ctx.save();
-                ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
-                
-                // Rotate body towards mouse slightly for visual flair? 
-                // No, tanks usually move and rotate turret. Let's just rotate the turret.
-                
-                // Body
-                ctx.fillStyle = this.color;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = this.color;
-                ctx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
-                
-                // Tracks
-                ctx.fillStyle = '#1f2937';
-                ctx.fillRect(-this.w / 2 - 5, -this.h / 2, 10, this.h); // Left
-                ctx.fillRect(this.w / 2 - 5, -this.h / 2, 10, this.h);  // Right
-
-                // Turret rotation
-                const angle = Math.atan2(mouse.y - (this.y + this.h / 2), mouse.x - (this.x + this.w / 2));
-                ctx.rotate(angle);
-
-                // Barrel
-                ctx.fillStyle = '#166534';
-                ctx.fillRect(0, -5, 30, 10);
-
-                // Turret Head
-                ctx.fillStyle = '#22c55e';
-                ctx.beginPath();
-                ctx.arc(0, 0, 12, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.restore();
-            }
-
-            takeDamage(amount) {
-                this.health -= amount;
-                updateHealthUI();
-                if (this.health <= 0) {
-                    endGame();
-                }
-            }
-        }
-
-        class Bullet {
-            constructor(x, y, angle, isPlayer) {
-                this.x = x;
-                this.y = y;
-                this.r = 4;
-                this.speed = 10;
-                this.vx = Math.cos(angle) * this.speed;
-                this.vy = Math.sin(angle) * this.speed;
-                this.isPlayer = isPlayer;
-                this.bounces = 0;
-                this.maxBounces = 1;
-                this.markedForDeletion = false;
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                // Screen Boundaries (Bounce)
-                if (this.x < 0 || this.x > canvas.width) {
-                    this.vx *= -1;
-                    this.bounces++;
-                }
-                if (this.y < 0 || this.y > canvas.height) {
-                    this.vy *= -1;
-                    this.bounces++;
-                }
-
-                if (this.bounces > this.maxBounces) {
-                    this.markedForDeletion = true;
-                }
-
-                // Wall Collisions (Bounce)
-                for (let wall of walls) {
-                    if (circleRectCollide(this, wall)) {
-                        // Simple bounce logic: determine hit side
-                        // (For a simple implementation, we just reverse. A complex one needs normal vectors.)
-                        // Let's do simple AABB check relative to previous position
-                        
-                        // Revert step
-                        this.x -= this.vx;
-                        this.y -= this.vy;
-
-                        // Check X axis
-                        if (circleRectCollide({x: this.x + this.vx, y: this.y, r: this.r}, wall)) {
-                            this.vx *= -1;
-                        } 
-                        // Check Y axis
-                        else if (circleRectCollide({x: this.x, y: this.y + this.vy, r: this.r}, wall)) {
-                            this.vy *= -1;
-                        } else {
-                            this.vx *= -1; // Corner case fallback
-                            this.vy *= -1;
-                        }
-                        
-                        this.bounces++;
-                        if (this.bounces > this.maxBounces) this.markedForDeletion = true;
-                        break; 
-                    }
-                }
-            }
-
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-                ctx.fillStyle = this.isPlayer ? '#ffff00' : '#ff4444';
-                ctx.fill();
-            }
-        }
-
-        class Enemy {
-            constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.w = 40;
-                this.h = 40;
-                this.color = '#ef4444'; // Red
-                this.health = 30;
-                this.lastShot = 0;
-                this.fireRate = 1500;
-                this.angle = 0;
-            }
-
-            update() {
-                // Tracking Player
-                const centerX = this.x + this.w / 2;
-                const centerY = this.y + this.h / 2;
-                const playerCenterX = player.x + player.w / 2;
-                const playerCenterY = player.y + player.h / 2;
-
-                // Check Line of Sight
-                // Simple distance check for now, in a real game you'd raycast against walls
-                const d = dist(centerX, centerY, playerCenterX, playerCenterY);
-                
-                // Turn towards player
-                this.angle = Math.atan2(playerCenterY - centerY, playerCenterX - centerX);
-
-                // Shoot if in range
-                if (d < 500) {
-                    const now = Date.now();
-                    if (now - this.lastShot > this.fireRate) {
-                        this.shoot();
-                        this.lastShot = now;
-                    }
-                }
-            }
-
-            shoot() {
-                const centerX = this.x + this.w / 2;
-                const centerY = this.y + this.h / 2;
-                bullets.push(new Bullet(centerX, centerY, this.angle, false));
-            }
-
-            draw() {
-                ctx.save();
-                ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
-                
-                // Body
-                ctx.fillStyle = this.color;
-                ctx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
-
-                // Rotate turret towards calculated angle
-                ctx.rotate(this.angle);
-
-                // Barrel
-                ctx.fillStyle = '#7f1d1d';
-                ctx.fillRect(0, -5, 30, 10);
-
-                // Turret Head
-                ctx.fillStyle = '#f87171';
-                ctx.beginPath();
-                ctx.arc(0, 0, 12, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.restore();
-            }
-        }
-
-        class Particle {
-            constructor(x, y, color) {
-                this.x = x;
-                this.y = y;
-                this.size = Math.random() * 5 + 2;
-                this.speedX = Math.random() * 6 - 3;
-                this.speedY = Math.random() * 6 - 3;
-                this.color = color;
-                this.life = 1.0;
-                this.decay = Math.random() * 0.03 + 0.02;
-            }
-
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                this.life -= this.decay;
-                this.size *= 0.95;
-            }
-
-            draw() {
-                ctx.globalAlpha = this.life;
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 1.0;
-            }
-        }
-
-        // --- GAME LOGIC ---
-
-        let player;
-
-        function initGame() {
-            player = new Player();
-            bullets = [];
-            enemies = [];
-            particles = [];
-            walls = [];
-            score = 0;
-            wave = 1;
-            scoreEl.textContent = score;
-            updateHealthUI();
-
-            // Generate Walls (Random blocks but avoid center)
-            generateMap(wave);
-            spawnEnemies(wave);
-        }
-
-        function generateMap(waveNum) {
-            const wallCount = 5 + (waveNum * 2);
-            for (let i = 0; i < wallCount; i++) {
-                let w = Math.random() * 100 + 50;
-                let h = Math.random() * 100 + 50;
-                let x = Math.random() * (canvas.width - w);
-                let y = Math.random() * (canvas.height - h);
-
-                // Don't spawn on top of player start
-                if (dist(x, y, canvas.width/2, canvas.height/2) > 200) {
-                    walls.push({x, y, w, h});
-                }
-            }
-        }
-
-        function spawnEnemies(waveNum) {
-            const count = 2 + waveNum;
-            for (let i = 0; i < count; i++) {
-                let x, y, safe;
-                do {
-                    safe = true;
-                    x = Math.random() * (canvas.width - 50);
-                    y = Math.random() * (canvas.height - 50);
-                    // Keep away from player
-                    if (dist(x, y, player.x, player.y) < 300) safe = false;
-                    // Keep away from walls
-                    for(let w of walls) {
-                        if(rectRectCollide({x, y, w:40, h:40}, w)) safe = false;
-                    }
-                } while (!safe);
-                enemies.push(new Enemy(x, y));
-            }
-        }
-
-        function createExplosion(x, y, color) {
-            for (let i = 0; i < 15; i++) {
-                particles.push(new Particle(x, y, color));
-            }
-        }
-
-        function updateHealthUI() {
-            const percent = Math.max(0, (player.health / player.maxHealth) * 100);
-            healthFillEl.style.width = percent + '%';
-            if (percent > 50) healthFillEl.style.backgroundColor = '#00ff00';
-            else if (percent > 25) healthFillEl.style.backgroundColor = '#ffff00';
-            else healthFillEl.style.backgroundColor = '#ff0000';
-        }
-
-        function gameLoop() {
-            if (!gameRunning) return;
-
-            // Clear Screen
-            ctx.fillStyle = '#1a1a1a';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Draw Grid (Floor pattern)
-            ctx.strokeStyle = '#2a2a2a';
-            ctx.lineWidth = 1;
-            const gridSize = 50;
-            ctx.beginPath();
-            for(let x=0; x<canvas.width; x+=gridSize) { ctx.moveTo(x,0); ctx.lineTo(x, canvas.height); }
-            for(let y=0; y<canvas.height; y+=gridSize) { ctx.moveTo(0,y); ctx.lineTo(canvas.width, y); }
-            ctx.stroke();
-
-            // Update & Draw Walls
-            ctx.fillStyle = '#64748b';
-            ctx.shadowBlur = 0;
-            for (let wall of walls) {
-                ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
-                // Bevel effect
-                ctx.strokeStyle = '#94a3b8';
-                ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
-            }
-
-            // Update Player
-            player.update();
-            player.draw();
-
-            // Update Bullets
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                let b = bullets[i];
-                b.update();
-                b.draw();
-
-                // Remove if dead
-                if (b.markedForDeletion) {
-                    bullets.splice(i, 1);
-                    continue;
-                }
-
-                // Collision: Bullet vs Walls
-                // Handled in update bounce, but we can add effects here if needed
-
-                // Collision: Bullet vs Entities
-                if (b.isPlayer) {
-                    // Player bullet hitting Enemies
-                    for (let j = enemies.length - 1; j >= 0; j--) {
-                        let e = enemies[j];
-                        if (circleRectCollide(b, e)) {
-                            e.health -= 10;
-                            createExplosion(b.x, b.y, '#ffff00');
-                            bullets.splice(i, 1);
-                            if (e.health <= 0) {
-                                createExplosion(e.x + e.w/2, e.y + e.h/2, '#ef4444');
-                                enemies.splice(j, 1);
-                                score += 100;
-                                scoreEl.textContent = score;
-                            }
-                            break; 
-                        }
-                    }
-                } else {
-                    // Enemy bullet hitting Player
-                    if (circleRectCollide(b, player)) {
-                        player.takeDamage(10);
-                        createExplosion(b.x, b.y, '#ef4444');
-                        bullets.splice(i, 1);
-                    }
-                }
-            }
-
-            // Update Enemies
-            enemies.forEach(e => {
-                e.update();
-                e.draw();
-            });
-
-            // Update Particles
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.update();
-                p.draw();
-                if (p.life <= 0) particles.splice(i, 1);
-            }
-
-            // Wave Logic
-            if (enemies.length === 0) {
-                wave++;
-                // Heal player slightly
-                player.health = Math.min(player.maxHealth, player.health + 20);
-                updateHealthUI();
-                
-                // Add new walls/enemies
-                generateMap(wave); 
-                spawnEnemies(wave);
-            }
-
-            requestAnimationFrame(gameLoop);
-        }
-
-        function startGame() {
-            startScreen.classList.add('hidden');
-            gameOverScreen.classList.add('hidden');
-            initGame();
-            gameRunning = true;
-            gameLoop();
-        }
-
-        function endGame() {
-            gameRunning = false;
-            finalScoreEl.textContent = score;
-            gameOverScreen.classList.remove('hidden');
-        }
-
-        // --- BUTTONS ---
-        startBtn.addEventListener('click', startGame);
-        restartBtn.addEventListener('click', startGame);
-
-    </script>
-</body>
+  
+<script src="/cloak.js?v=3"></script></body>
 </html>
